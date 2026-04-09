@@ -14,6 +14,7 @@ import Foundation
 final class ElevenLabsTTSClient {
     private let proxyURL: URL
     private let session: URLSession
+    private let workerAuthSecret: String?
 
     /// The audio player for the current TTS playback. Kept alive so the
     /// audio finishes playing even if the caller doesn't hold a reference.
@@ -21,6 +22,7 @@ final class ElevenLabsTTSClient {
 
     init(proxyURL: String) {
         self.proxyURL = URL(string: proxyURL)!
+        self.workerAuthSecret = AppBundleConfiguration.stringValue(forKey: "WorkerAuthSecret")
 
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 30
@@ -35,6 +37,9 @@ final class ElevenLabsTTSClient {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
+        if let workerAuthSecret {
+            request.setValue("Bearer \(workerAuthSecret)", forHTTPHeaderField: "Authorization")
+        }
 
         let body: [String: Any] = [
             "text": text,

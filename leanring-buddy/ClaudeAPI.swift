@@ -13,10 +13,12 @@ class ClaudeAPI {
     private let apiURL: URL
     var model: String
     private let session: URLSession
+    private let workerAuthSecret: String?
 
     init(proxyURL: String, model: String = "claude-sonnet-4-6") {
         self.apiURL = URL(string: proxyURL)!
         self.model = model
+        self.workerAuthSecret = AppBundleConfiguration.stringValue(forKey: "WorkerAuthSecret")
 
         // Use .default instead of .ephemeral so TLS session tickets are cached.
         // Ephemeral sessions do a full TLS handshake on every request, which causes
@@ -41,6 +43,9 @@ class ClaudeAPI {
         request.httpMethod = "POST"
         request.timeoutInterval = 120
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let workerAuthSecret {
+            request.setValue("Bearer \(workerAuthSecret)", forHTTPHeaderField: "Authorization")
+        }
         return request
     }
 

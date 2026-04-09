@@ -14,8 +14,13 @@ enum ClickyAnalytics {
     // MARK: - Setup
 
     static func configure() {
+        guard let posthogAPIKey = AppBundleConfiguration.stringValue(forKey: "PostHogAPIKey") else {
+            print("⚠️ ClickyAnalytics: PostHogAPIKey not found in Info.plist, analytics disabled")
+            return
+        }
+
         let config = PostHogConfig(
-            apiKey: "phc_xcQPygmhTMzzYh8wNW92CCwoXmnzqyChAixh8zgpqC3C",
+            apiKey: posthogAPIKey,
             host: "https://us.i.posthog.com"
         )
         PostHogSDK.shared.setup(config)
